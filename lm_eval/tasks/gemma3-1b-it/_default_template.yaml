@@ -1,0 +1,4 @@
+group: gemma3_1b_it
+task:
+  - gemma3_1b_it_gsm8k
+  - gemma3_1b_it_math500

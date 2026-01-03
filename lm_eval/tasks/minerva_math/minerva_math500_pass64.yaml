@@ -1,0 +1,43 @@
+# MATH500 with pass@64 evaluation
+# Defaults can be overridden via CLI --gen_kwargs
+include: minerva_math500.yaml
+task: minerva_math500_pass64
+tag:
+  - math_word_problems
+  - pass_at_k
+process_results: !function utils_pass_at_k.process_results_pass_at_k
+generation_kwargs:
+  until:
+    - "Problem:"
+    - "</s>"
+    - "<|im_end|>"
+    - "<end_of_turn>"
+    - "<eos>"
+  do_sample: true
+  temperature: 0.7
+  top_p: 0.95
+repeats: 64
+num_fewshot: 0
+# Use identity filter to keep all K responses for pass@k
+filter_list:
+  - name: "pass_at_k"
+    filter:
+      - function: "identity"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: pass_at_k
+    aggregation: mean
+    higher_is_better: true
+  - metric: maj_at_k
+    aggregation: mean
+    higher_is_better: true
+  - metric: math_verify
+    aggregation: mean
+    higher_is_better: true
+  - metric: math_verify_pass_at_k
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 3.0

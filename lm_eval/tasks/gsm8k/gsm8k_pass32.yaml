@@ -1,0 +1,36 @@
+# GSM8K with pass@32 evaluation
+# Defaults can be overridden via CLI --gen_kwargs
+include: gsm8k.yaml
+task: gsm8k_pass32
+tag:
+  - math_word_problems
+  - pass_at_k
+process_results: !function utils.process_results_pass_at_k
+generation_kwargs:
+  until:
+    - "</s>"
+    - "<|im_end|>"
+    - "<end_of_turn>"
+    - "<eos>"
+  do_sample: true
+  temperature: 0.7
+  top_p: 0.95
+repeats: 32
+num_fewshot: 0
+# Use identity filter to keep all K responses for pass@k
+filter_list:
+  - name: "pass_at_k"
+    filter:
+      - function: "identity"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: pass_at_k
+    aggregation: mean
+    higher_is_better: true
+  - metric: maj_at_k
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 3.0

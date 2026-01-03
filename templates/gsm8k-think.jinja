@@ -1,0 +1,35 @@
+{{ bos_token }}
+{%- set reasoning_start = '<reasoning>' -%}
+{%- set reasoning_end = '</reasoning>' -%}
+{%- set solution_start = '<answer>' -%}
+{%- set solution_end = '</answer>' -%}
+{%- set system_prompt = 'You are given a problem. Think about the problem and provide your reasoning. Place it between ' + reasoning_start + ' and ' + reasoning_end + '. Then, provide the final answer (i.e., just one numerical value) between ' + solution_start + ' and ' + solution_end + '.' -%}
+{%- set loop_messages = messages -%}
+{%- for message in loop_messages -%}
+    {%- if (message['role'] == 'user') != (loop.index0 % 2 == 0) -%}
+        {{ raise_exception("Conversation roles must alternate user/assistant/user/assistant/...") }}
+    {%- endif -%}
+    {%- if (message['role'] == 'assistant') -%}
+        {%- set role = "model" -%}
+    {%- else -%}
+        {%- set role = message['role'] -%}
+    {%- endif -%}
+    {{ '<start_of_turn>' + role + '\n' + (system_prompt + '\n\n' if loop.first else "") }}
+    {%- if message['content'] is string -%}
+        {{ message['content'] | trim }}
+    {%- elif message['content'] is iterable -%}
+        {%- for item in message['content'] -%}
+            {%- if item['type'] == 'image' -%}
+                {{ '<start_of_image>' }}
+            {%- elif item['type'] == 'text' -%}
+                {{ item['text'] | trim }}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- else -%}
+        {{ raise_exception("Invalid content type") }}
+    {%- endif -%}
+    {{ '<end_of_turn>\n' }}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{'<start_of_turn>model\n'}}
+{%- endif -%}
